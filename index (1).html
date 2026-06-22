@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zapia Cash & Calc - Conversor e Calculadora</title>
+    <style>
+        :root {
+            /* Tema Claro (Padrão) */
+            --primary: #25d366;
+            --dark: #128c7e;
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --input-border: #dddddd;
+            --calc-btn: #e9ecef;
+            --calc-btn-hover: #dee2e6;
+            --display-bg: #f8f9fa;
+        }
+
+        [data-theme="dark"] {
+            /* Tema Escuro */
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #e0e0e0;
+            --input-border: #333333;
+            --calc-btn: #2d2d2d;
+            --calc-btn-hover: #3d3d3d;
+            --display-bg: #121212;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--primary), #34b7f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+        }
+
+        .rate-info {
+            font-size: 0.85rem;
+            color: var(--text);
+            text-align: center;
+            margin-bottom: 20px;
+            background: var(--display-bg);
+            padding: 10px;
+            border-radius: 10px;
+            opacity: 0.8;
+        }
+
+        /* Estilo Calculadora */
+        .calc-display {
+            width: 100%;
+            height: 60px;
+            background: var(--display-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: right;
+            padding: 15px;
+            font-size: 1.8rem;
+            box-sizing: border-box;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--calc-btn);
+            color: var(--text);
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button:hover {
+            background: var(--calc-btn-hover);
+        }
+
+        button.operator {
+            background: var(--primary);
+            color: white;
+        }
+
+        button.equal {
+            grid-column: span 2;
+            background: #007bff;
+            color: white;
+        }
+
+        button.clear {
+            background: #ff4757;
+            color: white;
+        }
+
+        .footer {
+            font-size: 0.7rem;
+            opacity: 0.5;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div class="header">
+        <h1 class="app-name">Zapia Cash & Calc</h1>
+        <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">🌙 Escuro</button>
+    </div>
+
+    <!-- CONVERSOR -->
+    <div class="container">
+        <h2>💰 Câmbio Inteligente</h2>
+        
+        <label>Para qual país você vai?</label>
+        <select id="country-select" onchange="updateCurrency()">
+            <option value="USD" data-rate="5.14" data-symbol="$">Estados Unidos (Dólar)</option>
+            <option value="EUR" data-rate="5.87" data-symbol="€">França (Euro)</option>
+            <option value="EUR" data-rate="5.87" data-symbol="€">Bélgica (Euro)</option>
+            <option value="GBP" data-rate="6.81" data-symbol="£">Inglaterra (Libra)</option>
+            <option value="ARS" data-rate="0.0057" data-symbol="$">Argentina (Peso)</option>
+        </select>
+
+        <div class="rate-info" id="rate-text">
+            Cotação Atual: 1 USD = R$ 5.1400
+        </div>
+        
+        <label id="label-foreign">Valor em Moeda Estrangeira:</label>
+        <input type="number" id="foreign-input" placeholder="0.00" oninput="convert('foreign')">
+
+        <label>Valor em Real (BRL):</label>
+        <input type="number" id="brl-input" placeholder="0.00" oninput="convert('brl')">
+    </div>
+
+    <!-- CALCULADORA -->
+    <div class="container">
+        <h2>🔢 Calculadora Master</h2>
+        <div class="calc-display" id="display">0</div>
+        <div class="calc-grid">
+            <button class="clear" onclick="clearCalc()">C</button>
+            <button onclick="delCalc()">DEL</button>
+            <button class="operator" onclick="appendCalc('/')">÷</button>
+            <button class="operator" onclick="appendCalc('*')">×</button>
+            
+            <button onclick="appendCalc('7')">7</button>
+            <button onclick="appendCalc('8')">8</button>
+            <button onclick="appendCalc('9')">9</button>
+            <button class="operator" onclick="appendCalc('-')">−</button>
+            
+            <button onclick="appendCalc('4')">4</button>
+            <button onclick="appendCalc('5')">5</button>
+            <button onclick="appendCalc('6')">6</button>
+            <button class="operator" onclick="appendCalc('+')">+</button>
+            
+            <button onclick="appendCalc('1')">1</button>
+            <button onclick="appendCalc('2')">2</button>
+            <button onclick="appendCalc('3')">3</button>
+            <button onclick="appendCalc('.')">.</button>
+            
+            <button onclick="appendCalc('0')">0</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <div class="footer">Zapia Cash & Calc © 2026</div>
+
+    <script>
+        // Alternar Tema
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('theme-btn');
+            if (body.getAttribute('data-theme') === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                btn.innerText = "☀️ Claro";
+            } else {
+                body.setAttribute('data-theme', 'light');
+                btn.innerText = "🌙 Escuro";
+            }
+        }
+
+        // Lógica do Conversor
+        let currentRate = 5.14;
+        let currentCode = "USD";
+
+        function updateCurrency() {
+            const select = document.getElementById('country-select');
+            const option = select.options[select.selectedIndex];
+            
+            currentRate = parseFloat(option.getAttribute('data-rate'));
+            currentCode = option.value;
+
+            document.getElementById('rate-text').innerHTML = `<b>Cotação Atual:</b> 1 \({currentCode} = R\) ${currentRate.toFixed(4)}`;
+            document.getElementById('label-foreign').innerText = `Valor em \({option.text.split('(')[1].replace(')', '')} (\){currentCode}):`;
+            
+            document.getElementById('foreign-input').value = "";
+            document.getElementById('brl-input').value = "";
+        }
+
+        function convert(type) {
+            const foreignInput = document.getElementById('foreign-input');
+            const brlInput = document.getElementById('brl-input');
+
+            if (type === 'foreign') {
+                const val = parseFloat(foreignInput.value);
+                brlInput.value = isNaN(val) ? "" : (val * currentRate).toFixed(2);
+            } else {
+                const val = parseFloat(brlInput.value);
+                foreignInput.value = isNaN(val) ? "" : (val / currentRate).toFixed(2);
+            }
+        }
+
+        // Lógica da Calculadora
+        let calcInput = "0";
+
+        function updateDisplay() {
+            document.getElementById('display').innerText = calcInput;
+        }
+
+        function appendCalc(char) {
+            if (calcInput === "0" && char !== '.') {
+                calcInput = char;
+            } else {
+                calcInput += char;
+            }
+            updateDisplay();
+        }
+
+        function clearCalc() {
+            calcInput = "0";
+            updateDisplay();
+        }
+
+        function delCalc() {
+            calcInput = calcInput.slice(0, -1);
+            if (calcInput === "") calcInput = "0";
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                // Cálculo seguro
+                calcInput = String(Number(eval(calcInput).toFixed(8)));
+                if (calcInput === "Infinity") calcInput = "Erro";
+            } catch (e) {
+                calcInput = "Erro";
+            }
+            updateDisplay();
+        }
+
+        // Inicializar
+        updateCurrency();
+    </script>
+</body>
+</html>
